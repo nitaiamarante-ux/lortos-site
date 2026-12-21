@@ -161,7 +161,7 @@
   .luz .virada-txt .entrada{margin-top:clamp(12px,2.4svh,22px)}
 }
 @media (min-width:900px) and (max-width:1279.98px){
-  .luz .virada-sec{--W:min(34vw,48svh,760px)}
+  .luz .virada-sec{--W:min(26vw,38svh,560px)}
   .luz .virada-txt{padding-top:clamp(20px,3.6svh,44px)}
 }
 @media (max-width:999.98px){.frentes{display:none}}
@@ -247,7 +247,7 @@
 .luz [data-pagina^="04"]{--la:rgba(46,158,110,.3);--lb:rgba(207,224,138,.2)}
 .luz [data-pagina^="05"]{--la:rgba(61,99,201,.3);--lb:rgba(111,168,245,.15)}
 @media (max-width:899.98px){
-  .luz .virada-sec{--W:62vw}
+  .luz .virada-sec{--W:42vw}
   .aurora .orbe,.aurora .anel,.aurora .nos,.aurora .gira,.aurora .elos,.aurora .halo,.aurora .onda{display:none}
   .aurora .a1{left:-60%;bottom:-70%;width:170%;height:120%}
   .aurora .a2{left:10%;bottom:-66%;width:150%;height:118%}

@@ -21,3 +21,5 @@ Allow: /
 
 User-agent: *
 Allow: /
+
+Sitemap: https://lortos.com.br/sitemap.xml
