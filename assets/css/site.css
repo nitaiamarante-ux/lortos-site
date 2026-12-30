@@ -533,3 +533,30 @@ body.links main{flex:1;display:flex;flex-direction:column}
 .links-rodape{margin-top:auto;padding-block:48px 32px}
 .links-rodape .leg{margin:0}
 @media (min-width:900px){.links-topo{height:240px}.links-avatar{width:128px;height:128px;margin-top:-64px}}
+
+.produtos{margin-top:var(--respiro)}
+.produtos h2{font-size:clamp(24px,2.4vw,32px);margin-bottom:24px}
+.produtos-l{display:grid;grid-template-columns:1fr;border-top:1px solid var(--lortos-preto)}
+.produtos-l a{display:block;height:100%;padding:20px 0;text-decoration:none;border-bottom:1px solid var(--lortos-linha)}
+.p-nome{display:block;font-family:var(--lortos-fonte-titulo);font-weight:700;font-size:var(--lortos-subtitulo);line-height:1.2;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.produtos-l a:hover .p-nome{text-decoration-thickness:2px}
+.p-desc{display:block;margin-top:8px;line-height:1.4}
+@media (min-width:700px){.produtos-l{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--g)}}
+@media (min-width:1100px){.produtos-l{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+@media (min-width:900px) and (max-height:800px){
+  .interna .abertura{padding-top:36px}
+  .interna .trilha{margin-bottom:24px}
+  .interna .abertura .rotulo{margin-bottom:12px}
+  .interna .abertura .entrada{margin-top:20px}
+  .interna .ab-acoes{margin-top:20px}
+}
+
+@media (min-width:900px) and (max-height:680px){
+  .interna .abertura{padding-top:18px}
+  .interna .trilha{margin-bottom:14px}
+  .interna .abertura .rotulo{margin-bottom:8px}
+  .interna .abertura h1{font-size:40px}
+  .interna .abertura .entrada{margin-top:14px;font-size:20px}
+  .interna .ab-acoes{margin-top:14px}
+}

@@ -22,8 +22,21 @@
     if (casa(h, SOCIAIS)) return 'social';
     return 'outro';
   }
-  function marcos(pct, ja) { var r = []; [50, 90].forEach(function (m) { if (pct >= m && ja.indexOf(m) < 0) r.push(m); }); return r; }
-  if (typeof module !== 'undefined') { module.exports = { origem: origem, marcos: marcos }; }
+  function limpo(x) { return String(x || '').toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40); }
+  function porta(ref, busca, hostAtual, guardada) {
+    var o = origem(ref, busca, hostAtual), q = new URLSearchParams(busca || '');
+    if (o === 'anuncio' || o === 'perfil_google' || o === 'indicacao') return o;
+    var g = guardada === 'direto' && /^ig-/.test(limpo(q.get('o'))) ? '' : guardada;
+    return limpo(q.get('src') || q.get('utm_source')) || g || limpo(q.get('o')) || o;
+  }
+  function tipoDoToque(href, acao) {
+    href = String(href || '');
+    if (acao === 'whatsapp' || /wa\.me\/|whatsapp\.com\//.test(href)) return 'whatsapp';
+    if (/^tel:/.test(href)) return 'ligar';
+    if (/google\.[a-z.]+\/maps|maps\.app|goo\.gl\/maps|waze\.com/.test(href)) return 'rota';
+    return acao === 'area_cliente' || /^https?:/.test(href) ? 'saida' : '';
+  }
+  if (typeof module !== 'undefined') { module.exports = { origem: origem, porta: porta, tipoDoToque: tipoDoToque }; }
   if (typeof window === 'undefined' || !body) return;
   var cab = document.getElementById('cab');
   var api = body.getAttribute('data-api') || '';
@@ -112,44 +125,53 @@
   }
 
   
-  if (body.getAttribute('data-medicao') === '1' && api) {
-    var equipe = false; try { equipe = localStorage.getItem('lortos_equipe') === '1'; } catch (e) {}
-    var pagina = body.getAttribute('data-pagina') || location.pathname;
-    var org = origem(document.referrer, location.search, location.hostname.replace(/^www\./, ''));
-    var envia = function (evento, extra) {
-      var dados = { evento: evento, pagina: pagina, origem: org };
-      if (equipe) dados.equipe = true;
-      if (extra) for (var k in extra) dados[k] = extra[k];
-      var corpo = JSON.stringify(dados);
+  if (body.getAttribute('data-medicao') === '1') {
+    var contador = 'https://contador-sites.pages.dev/event';
+    var teste = !/(^|\.)lortos\.com\.br$/.test(location.hostname) || !!navigator.webdriver, src = '';
+    try { teste = teste || localStorage.getItem('lortos_equipe') === '1'; src = sessionStorage.getItem('lortos_porta') || ''; } catch (e) {}
+    src = porta(document.referrer, location.search, location.hostname.replace(/^www\./, ''), src);
+    try { sessionStorage.setItem('lortos_porta', src); } catch (e) {}
+    var pagina = body.getAttribute('data-pagina') || location.pathname, vistas = [], fundo = 0, enviada = false, mandadas = 0, nivel = 0;
+    var envia = function (tipo, mais) {
+      var o = { site: 'lortos', tipo: tipo, pagina: pagina, src: src, teste: teste };
+      for (var k in mais || {}) o[k] = mais[k];
+      var corpo = JSON.stringify(o);
       try {
-        if (navigator.sendBeacon) navigator.sendBeacon(api + '/evento', new Blob([corpo], { type: 'text/plain' }));
-        else fetch(api + '/evento', { method: 'POST', body: corpo, keepalive: true, credentials: 'omit' });
+        if (!(navigator.sendBeacon && navigator.sendBeacon(contador, new Blob([corpo], { type: 'text/plain' }))))
+          fetch(contador, { method: 'POST', body: corpo, keepalive: true, credentials: 'omit' }).catch(function () {});
       } catch (e) {}
     };
+    var secaoDe = function (el) {
+      var x = el.closest('main section[id], main article[id]');
+      return x ? x.id : el.closest('header') ? 'cabecalho' : el.closest('footer') ? 'rodape' : 'fixo';
+    };
     envia('visita');
-    document.addEventListener('click', function (e) {
-      var a = e.target.closest('a'); if (!a) return;
-      var acao = a.getAttribute('data-acao');
-      if (acao === 'whatsapp' || /wa\.me\//.test(a.href)) envia('clique_whatsapp');
-      else if (acao === 'area_cliente') envia('clique_area_cliente');
-      else if (acao === 'contato' || /\/contato\/$/.test(a.pathname)) envia('clique_contato');
-    });
-    var ja = [], rolou = false;
+    var toque = function (e) {
+      var a = e.target.closest && e.target.closest('a[href]'); if (!a || a.getAttribute('data-sem-lead') !== null) return; // compartilhar não é contato
+      var t = tipoDoToque(a.getAttribute('href'), a.getAttribute('data-acao'));
+      if (t && !(t === 'saida' && a.hostname === location.hostname)) envia(t, { secao: secaoDe(a) });
+    };
+    document.addEventListener('click', toque, true);
+    document.addEventListener('auxclick', function (e) { if (e.button === 1) toque(e); }, true); // botão do meio abre em outra aba
+    var fecha = function () {
+      var n = fundo >= 90 ? 90 : fundo >= 50 ? 50 : 0, novas = vistas.slice(mandadas);
+      if (enviada && !novas.length && n <= nivel) return;
+      var m = { blocos: novas.slice(0, 20), rolagem: n > nivel ? String(n) : '0' };
+      if (nivel === 50 && n === 90) m.ja50 = true;
+      enviada = true; mandadas = vistas.length; nivel = Math.max(nivel, n);
+      envia('leitura', m);
+    };
     window.addEventListener('scroll', function () {
-      rolou = true;
       var h = document.documentElement.scrollHeight - window.innerHeight;
-      var pct = h > 0 ? (window.scrollY / h) * 100 : 100;
-      marcos(pct, ja).forEach(function (m) { ja.push(m); envia('rolagem_' + m); });
+      fundo = Math.max(fundo, h > 0 ? window.scrollY / h * 100 : 100);
     }, { passive: true });
+    window.addEventListener('pagehide', fecha);
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') fecha(); });
     if ('IntersectionObserver' in window) {
-      var vistos = {};
       var io = new IntersectionObserver(function (es) {
-        es.forEach(function (en) {
-          var id = en.target.id;
-          if (en.isIntersecting && rolou && !vistos[id]) { vistos[id] = 1; envia('bloco', { bloco: id }); }
-        });
-      }, { threshold: 0.5 });
-      document.querySelectorAll('main section[id], main article[id]').forEach(function (s) { io.observe(s); });
+        es.forEach(function (en) { if (en.isIntersecting) { io.unobserve(en.target); vistas.push(en.target.id); } });
+      }, { rootMargin: '0px 0px -40% 0px' });
+      document.querySelectorAll('main section[id], main article[id]').forEach(function (x) { io.observe(x); });
     }
   }
 

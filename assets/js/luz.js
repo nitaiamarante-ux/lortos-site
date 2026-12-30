@@ -13,9 +13,9 @@
   if (temIO) [].forEach.call(d.querySelectorAll('[data-mov="digita"]'), function (h) {
     var sec = h.closest('section'), txt = h.textContent, cx = d.createElement('span'), lts = [], cur = d.createElement('span');
     h.setAttribute('aria-label', txt); cx.setAttribute('aria-hidden', 'true'); cur.className = 'cur';
-    txt.split(/(\s+)/).forEach(function (w) {
+    txt.split(/([ \t\r\n]+)/).forEach(function (w) {
       if (!w) return;
-      if (/^\s+$/.test(w)) { cx.appendChild(d.createTextNode(w)); return; }
+      if (/^[ \t\r\n]+$/.test(w)) { cx.appendChild(d.createTextNode(w)); return; }
       var p = d.createElement('span'); p.className = 'pal';
       w.split('').forEach(function (c) { var s = d.createElement('span'); s.className = 'lt'; s.textContent = c; p.appendChild(s); lts.push(s); });
       cx.appendChild(p);

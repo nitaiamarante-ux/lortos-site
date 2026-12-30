@@ -141,8 +141,6 @@
 .luz [data-mov="digita"] .cur.fim::after{animation:pisca .9s steps(1) 2 both}
 @keyframes pisca{50%{opacity:0}to{opacity:0}}
 .luz .fecho .faixa-c{transition:opacity .6s ease-out .1s}
-.digitando .faixa-c{opacity:0}
-.escrito .acoes .btn{animation:ponto .65s var(--ez) .2s both}
 .luz .rod-marca{position:relative}
 .luz .rod-marca::before{content:"";position:absolute;left:0;top:0;width:0;height:24px;background:var(--lortos-preto);pointer-events:none}
 .mov [data-mov="marca"]:not(.ativo) img{opacity:0}
